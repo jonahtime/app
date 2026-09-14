@@ -1,153 +1,366 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>HSDA Chapter Map</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+  rel="stylesheet"
+/>
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+  crossorigin=""
+/>
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+/>
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+/>
 <style>
-  :root{
-    --hsda-blue:#1F2EE0;
-    --hsda-blue-deep:#1622B6;
-    --hsda-blue-light:#4F5BF3;
-    --hsda-coral:#FF7F61;
-    --hsda-ink:#0E1453;
-    --hsda-muted:#5A6188;
-    --hsda-bg:#F4F6FF;
-    --hsda-border:#E2E5F5;
+  :root {
+    --hsda-blue: #1F2EE0;
+    --hsda-blue-deep: #1622B6;
+    --hsda-blue-light: #4F5BF3;
+    --hsda-coral: #FF7F61;
+    --hsda-ink: #0E1453;
+    --hsda-muted: #5A6188;
+    --hsda-bg: #F4F6FF;
+    --hsda-border: #E2E5F5;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;height:100%;font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--hsda-ink);background:#fff}
-  .hsda-map-wrap{display:flex;flex-direction:column;width:100%;height:100vh;min-height:560px;background:#fff}
-  .hsda-header{
-    background:linear-gradient(135deg,var(--hsda-blue) 0%,var(--hsda-blue-light) 100%);
-    color:#fff;padding:18px 24px;
-    display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
-    box-shadow:0 2px 8px rgba(31,46,224,.18);z-index:5;position:relative;
+  * {
+    box-sizing: border-box;
   }
-  .hsda-header h1{margin:0;font-size:1.25rem;font-weight:700;letter-spacing:-.01em}
-  .hsda-header .sub{font-size:.82rem;opacity:.85;font-weight:400;margin-top:2px}
-  .hsda-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .hsda-search{
-    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
-    border-radius:999px;padding:9px 16px 9px 38px;color:#fff;font:inherit;font-size:.9rem;
-    width:240px;outline:none;transition:background .15s,width .2s;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='7'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>");
-    background-repeat:no-repeat;background-position:14px center;
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--hsda-ink);
+    background: #fff;
   }
-  .hsda-search::placeholder{color:rgba(255,255,255,.75)}
-  .hsda-search:focus{background:rgba(255,255,255,.28);width:280px}
-  .hsda-state-select{
-    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
-    border-radius:999px;padding:9px 32px 9px 16px;color:#fff;font:inherit;font-size:.9rem;
-    appearance:none;-webkit-appearance:none;cursor:pointer;outline:none;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-    background-repeat:no-repeat;background-position:right 12px center;
+  .hsda-map-wrap {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    min-height: 560px;
+    background: #fff;
   }
-  .hsda-state-select option{color:var(--hsda-ink);background:#fff}
-  .hsda-count{
-    background:rgba(255,255,255,.95);color:var(--hsda-blue-deep);
-    font-size:.85rem;font-weight:700;padding:7px 14px;border-radius:999px;
-    white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.08);
+  .hsda-header {
+    background: linear-gradient(135deg, var(--hsda-blue) 0%, var(--hsda-blue-light) 100%);
+    color: #fff;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px rgba(31, 46, 224, 0.18);
+    z-index: 5;
+    position: relative;
   }
-  .hsda-count strong{color:var(--hsda-blue-deep);font-weight:800}
-  .hsda-cluster-toggle{
-    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
-    border-radius:999px;padding:9px 16px;color:#fff;font:inherit;font-size:.85rem;
-    font-weight:500;cursor:pointer;outline:none;transition:background .15s;
+  .hsda-header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
-  .hsda-cluster-toggle:hover{background:rgba(255,255,255,.28)}
-  .hsda-cluster-toggle.on{background:#fff;color:var(--hsda-blue-deep);border-color:#fff}
-  .hsda-map-area{position:relative;flex:1;min-height:0}
-  #hsda-map{position:absolute;inset:0;background:var(--hsda-bg)}
-
+  .hsda-header .sub {
+    font-size: 0.82rem;
+    opacity: 0.85;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .hsda-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .hsda-search {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    padding: 9px 16px;
+    color: #fff;
+    font: inherit;
+    font-size: 0.9rem;
+    width: 240px;
+    outline: none;
+    transition: background 0.15s, width 0.2s;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='7'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>");
+    background-repeat: no-repeat;
+    background-position: 14px center;
+  }
+  .hsda-search::placeholder {
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .hsda-search:focus {
+    background: rgba(255, 255, 255, 0.28);
+    width: 280px;
+  }
+  .hsda-state-select {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    padding: 9px 32px 9px 16px;
+    color: #fff;
+    font: inherit;
+    font-size: 0.9rem;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    outline: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+  .hsda-count {
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--hsda-blue-deep);
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  .hsda-cluster-toggle {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    padding: 9px 16px;
+    color: #fff;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    transition: background 0.15s;
+  }
+  .hsda-cluster-toggle:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .hsda-cluster-toggle.on {
+    background: #fff;
+    color: var(--hsda-blue-deep);
+    border-color: #fff;
+  }
+  .hsda-map-area {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  #hsda-map {
+    position: absolute;
+    inset: 0;
+    background: var(--hsda-bg);
+  }
   /* Custom blue pin */
-  .hsda-pin{
-    width:28px;height:36px;
-    filter:drop-shadow(0 2px 4px rgba(22,34,182,.35));
+  .hsda-pin {
+    width: 28px;
+    height: 36px;
+    filter: drop-shadow(0 2px 4px rgba(22, 34, 182, 0.35));
   }
-
   /* Cluster bubbles (HSDA blue) */
-  .marker-cluster-small,.marker-cluster-medium,.marker-cluster-large{
-    background:rgba(79,91,243,.35) !important;
+  .marker-cluster-small,
+  .marker-cluster-medium,
+  .marker-cluster-large {
+    background: rgba(79, 91, 243, 0.35) !important;
   }
-  .marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div{
-    background:linear-gradient(135deg,var(--hsda-blue),var(--hsda-blue-light)) !important;
-    color:#fff !important;font-weight:700 !important;font-family:'Poppins',sans-serif !important;
-    border:2px solid #fff;box-shadow:0 2px 6px rgba(22,34,182,.3);
+  .marker-cluster-small div,
+  .marker-cluster-medium div,
+  .marker-cluster-large div {
+    background: linear-gradient(135deg, var(--hsda-blue), var(--hsda-blue-light)) !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+    font-family: 'Poppins', sans-serif !important;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(22, 34, 182, 0.3);
   }
-
   /* Popup card */
-  .leaflet-popup-content-wrapper{
-    border-radius:14px;padding:0;overflow:hidden;
-    box-shadow:0 12px 32px rgba(14,20,83,.18),0 2px 6px rgba(14,20,83,.08);
-    border:1px solid var(--hsda-border);
+  .leaflet-popup-content-wrapper {
+    border-radius: 14px;
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(14, 20, 83, 0.18), 0 2px 6px rgba(14, 20, 83, 0.08);
+    border: 1px solid var(--hsda-border);
   }
-  .leaflet-popup-content{margin:0;width:296px !important;font-family:'Poppins',sans-serif}
-  .leaflet-popup-tip{box-shadow:0 4px 8px rgba(14,20,83,.08)}
-  .pop{font-size:.86rem;line-height:1.35;color:var(--hsda-ink)}
-  .pop-head{
-    background:linear-gradient(135deg,var(--hsda-blue) 0%,var(--hsda-blue-light) 100%);
-    color:#fff;padding:14px 16px;
+  .leaflet-popup-content {
+    margin: 0;
+    width: 296px !important;
+    font-family: 'Poppins', sans-serif;
   }
-  .pop-head h3{margin:0;font-size:1rem;font-weight:700;letter-spacing:-.01em;line-height:1.25}
-  .pop-loc{font-size:.78rem;opacity:.88;margin-top:2px;font-weight:400}
-  .pop-body{padding:12px 16px 14px}
-  .pop-section{padding:8px 0;border-top:1px solid var(--hsda-border)}
-  .pop-section:first-child{border-top:none;padding-top:2px}
-  .pop-label{
-    font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;
-    color:var(--hsda-muted);font-weight:600;margin-bottom:2px;
+  .leaflet-popup-tip {
+    box-shadow: 0 4px 8px rgba(14, 20, 83, 0.08);
   }
-  .pop-name{font-weight:600;color:var(--hsda-ink)}
-  .pop-email{display:block;color:var(--hsda-blue);text-decoration:none;font-size:.8rem;word-break:break-all;margin-top:1px}
-  .pop-email:hover{text-decoration:underline}
-  .pop-empty{color:var(--hsda-muted);font-style:italic;font-size:.8rem}
-
+  .pop {
+    font-size: 0.86rem;
+    line-height: 1.35;
+    color: var(--hsda-ink);
+  }
+  .pop-head {
+    background: linear-gradient(135deg, var(--hsda-blue), var(--hsda-blue-light));
+    color: #fff;
+    padding: 14px 16px;
+  }
+  .pop-head h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .pop-loc {
+    font-size: 0.78rem;
+    opacity: 0.88;
+    margin-top: 2px;
+    font-weight: 400;
+  }
+  .pop-body {
+    padding: 12px 16px 14px;
+  }
+  .pop-section {
+    padding: 8px 0;
+    border-top: 1px solid var(--hsda-border);
+  }
+  .pop-section:first-child {
+    border-top: none;
+    padding-top: 2px;
+  }
+  .pop-label {
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--hsda-muted);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .pop-name {
+    font-weight: 600;
+    color: var(--hsda-ink);
+  }
+  .pop-email {
+    display: block;
+    color: var(--hsda-blue);
+    text-decoration: none;
+    font-size: 0.8rem;
+    word-break: break-all;
+    margin-top: 1px;
+  }
+  .pop-email:hover {
+    text-decoration: underline;
+  }
+  .pop-empty {
+    color: var(--hsda-muted);
+    font-style: italic;
+    font-size: 0.8rem;
+  }
   /* Footer note */
-  .hsda-footer{
-    background:#fff;border-top:1px solid var(--hsda-border);
-    padding:10px 24px;font-size:.78rem;color:var(--hsda-muted);
-    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  .hsda-footer {
+    background: #fff;
+    border-top: 1px solid var(--hsda-border);
+    padding: 10px 24px;
+    font-size: 0.78rem;
+    color: var(--hsda-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
   }
-  .hsda-footer a{color:var(--hsda-blue);text-decoration:none;font-weight:500}
-  .hsda-footer a:hover{text-decoration:underline}
-  .hsda-unplaced-link{cursor:pointer;background:none;border:none;color:var(--hsda-blue);font:inherit;padding:0;font-weight:500}
-  .hsda-unplaced-link:hover{text-decoration:underline}
-
+  .hsda-footer a {
+    color: var(--hsda-blue);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .hsda-footer a:hover {
+    text-decoration: underline;
+  }
   /* Modal for unplaced */
-  .hsda-modal-bg{
-    position:fixed;inset:0;background:rgba(14,20,83,.55);z-index:9999;
-    display:none;align-items:center;justify-content:center;padding:20px;
+  .hsda-modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 20, 83, 0.55);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
   }
-  .hsda-modal-bg.show{display:flex}
-  .hsda-modal{
-    background:#fff;border-radius:14px;max-width:520px;width:100%;
-    max-height:80vh;overflow:auto;box-shadow:0 24px 60px rgba(14,20,83,.4);
+  .hsda-modal-bg.show {
+    display: flex;
   }
-  .hsda-modal h2{margin:0;padding:18px 22px;background:linear-gradient(135deg,var(--hsda-blue),var(--hsda-blue-light));color:#fff;font-size:1.05rem}
-  .hsda-modal .body{padding:16px 22px 22px}
-  .hsda-modal p{margin:0 0 10px;font-size:.88rem;color:var(--hsda-muted)}
-  .hsda-modal ul{margin:6px 0 0;padding-left:20px;font-size:.88rem}
-  .hsda-modal li{margin-bottom:4px}
-  .hsda-modal .close{
-    float:right;background:rgba(255,255,255,.2);border:none;color:#fff;font-size:1.2rem;
-    width:28px;height:28px;border-radius:50%;cursor:pointer;line-height:1;
+  .hsda-modal {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 80vh;
+    overflow: auto;
+    box-shadow: 0 24px 60px rgba(14, 20, 83, 0.4);
   }
-  .hsda-modal .close:hover{background:rgba(255,255,255,.32)}
+  .hsda-modal h2 {
+    margin: 0;
+    padding: 18px 22px;
+    background: linear-gradient(135deg, var(--hsda-blue), var(--hsda-blue-light));
+    color: #fff;
+    font-size: 1.05rem;
+  }
+  .hsda-modal .body {
+    padding: 16px 22px 22px;
+  }
+  .hsda-modal p {
+    margin: 0 0 10px;
+    font-size: 0.88rem;
+    color: var(--hsda-muted);
+  }
+  .hsda-modal ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+    font-size: 0.88rem;
+  }
+  .hsda-modal li {
+    margin-bottom: 4px;
+  }
+  .hsda-modal .close {
+    float: right;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #fff;
+    font-size: 1.2rem;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .hsda-modal .close:hover {
+    background: rgba(255, 255, 255, 0.32);
+  }
 
   /* Mobile */
-  @media (max-width:640px){
-    .hsda-header h1{font-size:1.05rem}
-    .hsda-search{width:160px}
-    .hsda-search:focus{width:200px}
-    .leaflet-popup-content{width:240px !important}
+  @media (max-width: 640px) {
+    .hsda-header h1 {
+      font-size: 1.05rem;
+    }
+    .hsda-search {
+      width: 160px;
+    }
+    .hsda-search:focus {
+      width: 200px;
+    }
+    .leaflet-popup-content {
+      width: 240px !important;
+    }
   }
 </style>
 </head>
@@ -159,7 +372,7 @@
       <div class="sub">Find your local High School Democrats of America chapter</div>
     </div>
     <div class="hsda-controls">
-      <input type="search" class="hsda-search" id="hsda-search" placeholder="Search chapter, city, leader…">
+      <input type="search" class="hsda-search" id="hsda-search" placeholder="Search chapter, city, leader…" />
       <select class="hsda-state-select" id="hsda-state">
         <option value="">All states</option>
       </select>
@@ -170,259 +383,201 @@
     <div id="hsda-map"></div>
   </div>
   <div class="hsda-footer">
-    <span>Pin location is approximate.
-      Don't see your chapter? <a href="https://actionnetwork.org/forms/register-your-local-chapter-2024-25/" target="_blank" rel="noopener">Start one →</a></span>
+    <span>
+      Pin location is approximate.
+      Don't see your chapter? <a href="https://actionnetwork.org/forms/register-your-local-chapter-2024-25/" target="_blank" rel="noopener">Start one →</a>
+    </span>
   </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+  crossorigin=""></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
-<script id="hsda-data" type="application/json">{"chairs": {"AL": {"n": "Reese Calomarde", "e": "reese333c@gmail.com", "sn": "Alabama"}, "AK": {"n": "Madison Arreola", "e": "madi.sophia.love@gmail.com", "sn": "Alaska"}, "AZ": {"n": "Kavya Sud", "e": "kavya1sud@gmail.com", "sn": "Arizona"}, "AR": {"n": "Jair Arroyo", "e": "jair@ydarkansas.org", "sn": "Arkansas"}, "CA": {"n": "George Balan", "e": "gbalan@cahsdems.org", "sn": "California"}, "CO": {"n": "Nick Ingram", "e": "nick.ingram@crms.org", "sn": "Colorado"}, "CT": {"n": "Evan Lucas", "e": "evanlucasbooks@gmail.com", "sn": "Connecticut"}, "DC": {"n": "Aidan Sokolov", "e": "aidansokolov@gmail.com", "sn": "DC"}, "DE": {"n": "Gregory Earle", "e": "gregoryme2009@gmail.com", "sn": "Delaware"}, "FL": {"n": "Nikhil Daniel", "e": "nikhildaniel9843@gmail.com", "sn": "Florida"}, "GA": {"n": "Edwin Tang", "e": "edwintang528@gmail.com", "sn": "Georgia"}, "HI": {"n": "Nine Dona", "e": "nine.dona.2k8@gmail.com", "sn": "Hawaii"}, "ID": {"n": "Holden Gonzales", "e": "theholdsterg@gmail.com", "sn": "Idaho"}, "IL": {"n": "Veronica Motawi", "e": "vmotawi@gmail.com", "sn": "Illinois"}, "IN": {"n": "Jackson Lythgoe", "e": "lythgoeja123@gmail.com", "sn": "Indiana"}, "IA": {"n": "Samuel Stone", "e": "samuestone574@gmail.com", "sn": "Iowa"}, "KS": {"n": "Eli Cokelet", "e": "elicokelet@gmail.com", "sn": "Kansas"}, "KY": {"n": "Parker Williams", "e": "parker.williams.ky@gmail.com", "sn": "Kentucky"}, "LA": {"n": "Thomas Simoneaux", "e": "simoneaux2008@gmail.com", "sn": "Louisiana"}, "ME": {"n": "Brennan Edwards", "e": "edwardsbrennan397@gmail.com", "sn": "Maine"}, "MD": {"n": "Will Andrione", "e": "willandrione12@gmail.com", "sn": "Maryland"}, "MA": {"n": "Lauren Peloquin", "e": "lpeloquin27@nobles.edu", "sn": "Massachusetts"}, "MI": {"n": "Abby Huffman", "e": "abbyhuffman16@gmail.com", "sn": "Michigan"}, "MN": {"n": "Pranya Duvvuru", "e": "pranya.duvvuru@gmail.com", "sn": "Minnesota"}, "MS": {"n": "Tyler Crawford", "e": "diaryoftyler@gmail.com", "sn": "Mississippi"}, "MO": {"n": "Dwayne Irvin", "e": "irvindwayne04@gmail.com", "sn": "Missouri"}, "MT": {"n": "Maia Fishman Miller", "e": "maia.fishmanmiller@gmail.com", "sn": "Montana"}, "NE": {"n": "Mattie Peavy", "e": "mattiepeavy8@gmail.com", "sn": "Nebraska"}, "NV": {"n": "Ty Tan", "e": "tan.ty.grr@gmail.com", "sn": "Nevada"}, "NH": {"n": "Lauren Lee", "e": "leelaurenyuna@gmail.com", "sn": "New Hampshire"}, "NJ": {"n": "Saanvi Kulkarni", "e": "saanvikulk@gmail.com", "sn": "New Jersey"}, "NM": {"n": "Maryam El-Kady", "e": "me619041@gmail.com", "sn": "New Mexico"}, "NY": {"n": "Michael Sorgen", "e": "mksorgen@gmail.com", "sn": "New York"}, "NC": {"n": "Krish Korrapati", "e": "krishkorr@gmail.com", "sn": "North Carolina"}, "ND": {"n": "Fatima Diaby", "e": "fatimadiaby11@gmail.com", "sn": "North Dakota"}, "OH": {"n": "George Baldree", "e": "gwbaldree@gmail.com", "sn": "Ohio"}, "OK": {"n": "Nevaeh Dukes", "e": "dukesnevaehr@gmail.com", "sn": "Oklahoma"}, "OR": {"n": "Vibhav Javali", "e": "vibhav.javali@gmail.com", "sn": "Oregon"}, "PA": {"n": "Gibson O'Mealy", "e": "gomealy9@gmail.com", "sn": "Pennsylvania"}, "PR": {"n": "Ana Laura Macchiarella", "e": "macchiarella.analaura@gmail.com", "sn": "Puerto Rico"}, "RI": {"n": "Jay Thornber", "e": "jay.thornber@icloud.com", "sn": "Rhode Island"}, "SC": {"n": "Leo Ha", "e": "leohavinci@gmail.com", "sn": "South Carolina"}, "SD": {"n": "Ciara Reinfeld", "e": "ciarareinfeld57@gmail.com", "sn": "South Dakota"}, "TN": {"n": "Jacob Francy", "e": "jacobfrancy@comcast.net", "sn": "Tennessee"}, "TX": {"n": "Nirav Mandhani", "e": "nirav.mandhani@gmail.com", "sn": "Texas"}, "UT": {"n": "Andrew Smith", "e": "andrewjs.pos@gmail.com", "sn": "Utah"}, "VT": {"n": "Cashel Higgins", "e": "cashelhiggins@gmail.com", "sn": "Vermont"}, "VA": {"n": "Jack George", "e": "teen_chair@vayd.org", "sn": "Virginia"}, "WA": {"n": "Anoushka Sane", "e": "anousane@gmail.com", "sn": "Washington"}, "WV": {"n": "Kate Sayre", "e": "katherineaepxo@gmail.com", "sn": "West Virginia"}, "WI": {"n": "Alexandra Orejuela", "e": "26orejua@elmbrookstudents.org", "sn": "Wisconsin"}, "WY": {"n": "Fey Smith", "e": "feydyassmith@gmail.com", "sn": "Wyoming"}}, "unplaced": [{"n": "CHS High School Democrats", "c": "", "s": "", "ln": "Hazel Seivers", "le": "hazel.seivers@student.csd509j.net"}, {"n": "VSA HSDA", "c": "", "s": "", "ln": "Ethan Lam", "le": "ethanfoxylam14@gmail.com"}, {"n": "Auburn High School Democrats", "c": "", "s": "", "ln": "Jovie Phelps", "le": "phelpjovie@gmail.com"}, {"n": "SHS HSDA", "c": "Springville", "s": "", "ln": "Sienna Martindale", "le": "sienna.m602@stu.nebo.edu"}]}</script>
-
 <script>
-(function(){
-  
-  const DATA = JSON.parse(document.getElementById('hsda-data').textContent);
-(function(){
+// Replace your existing IIFE with this version
+(function() {
+  const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS9qmL03uUODj-hBENL1hLzyD091mLS_LtJqwS819M4kfkXSrpp8MHkFN7cUH5YFxBSjxitfCLICFFg/pub?gid=209453610&single=true&output=csv';
 
-  const SHEET_URL =
-    "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9qmL03uUODj-hBENL1hLzyD091mLS_LtJqwS819M4kfkXSrpp8MHkFN7cUH5YFxBSjxitfCLICFFg/pub?gid=209453610&single=true&output=csv";
-
-  const DATA = JSON.parse(
-    document.getElementById('hsda-data').textContent
-  );
-
-  const chairs = DATA.chairs;
-  const unplaced = DATA.unplaced;
-
-  // Parse a CSV row while handling quoted commas
-  function parseCSV(text) {
-    const rows = [];
-    let row = [];
-    let cell = '';
-    let quoted = false;
-
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      const next = text[i + 1];
-
-      if (ch === '"' && quoted && next === '"') {
-        cell += '"';
-        i++;
-      } else if (ch === '"') {
-        quoted = !quoted;
-      } else if (ch === ',' && !quoted) {
-        row.push(cell);
-        cell = '';
-      } else if ((ch === '\n' || ch === '\r') && !quoted) {
-        if (ch === '\r' && next === '\n') i++;
-        row.push(cell);
-        rows.push(row);
-        row = [];
-        cell = '';
-      } else {
-        cell += ch;
-      }
-    }
-
-    if (cell || row.length) {
-      row.push(cell);
-      rows.push(row);
-    }
-
-    const headers = rows.shift().map(h => h.trim());
-
-    return rows
-      .filter(row => row.some(cell => cell.trim() !== ''))
-      .map(row => {
-        const obj = {};
-        headers.forEach((header, i) => {
-          obj[header] = (row[i] || '').trim();
-        });
-        return obj;
+  function parseCSV(csvText) {
+    const lines = csvText.trim().split('\n');
+    const headers = lines[0].split(',').map(h => h.trim());
+    const data = lines.slice(1).map(line => {
+      const values = line.split(',').map(v => v.trim());
+      const obj = {};
+      headers.forEach((header, i) => {
+        obj[header] = values[i];
       });
-  }
-
-  async function loadChapters() {
-    const response = await fetch(SHEET_URL);
-
-    if (!response.ok) {
-      throw new Error('Unable to load Google Sheet');
-    }
-
-    const csv = await response.text();
-    const rows = parseCSV(csv);
-
-    return rows
-      .filter(row => row["Chapter Name"])
-      .map(row => ({
-        n: row["Chapter Name"],
-        c: row["city"],
-        s: row["state/province"],
-        y: parseFloat(row["latitude"]),
-        x: parseFloat(row["longitude"]),
-        ln: row["chapter leader name"],
-        le: row["chapter leader email"],
-        an: row["advisor name"],
-        ae: row["advisor email"]
-      }))
-      .filter(c => Number.isFinite(c.y) && Number.isFinite(c.x));
-  }
-
-  loadChapters().then(chapters => {
-
-    // EVERYTHING BELOW HERE IS YOUR EXISTING MAP CODE
-
-    // Build SVG pin icon
-    const pinSvg =
-      '<svg class="hsda-pin" viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg">' +
-      '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="#4F5BF3"/><stop offset="100%" stop-color="#1622B6"/>' +
-      '</linearGradient></defs>' +
-      '<path d="M14 0C6.27 0 0 6.27 0 14c0 9.5 12.5 21 13.04 21.49a1.42 1.42 0 0 0 1.92 0C15.5 35 28 23.5 28 14 28 6.27 21.73 0 14 0z" fill="url(#g)" stroke="#fff" stroke-width="1.5"/>' +
-      '<circle cx="14" cy="14" r="5" fill="#fff"/></svg>';
-
-    // ...
-  // Build SVG pin icon
-  const pinSvg =
-    '<svg class="hsda-pin" viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg">' +
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0%" stop-color="#4F5BF3"/><stop offset="100%" stop-color="#1622B6"/>' +
-    '</linearGradient></defs>' +
-    '<path d="M14 0C6.27 0 0 6.27 0 14c0 9.5 12.5 21 13.04 21.49a1.42 1.42 0 0 0 1.92 0C15.5 35 28 23.5 28 14 28 6.27 21.73 0 14 0z" fill="url(#g)" stroke="#fff" stroke-width="1.5"/>' +
-    '<circle cx="14" cy="14" r="5" fill="#fff"/></svg>';
-  const hsdaIcon = L.divIcon({
-    html: pinSvg, className: '', iconSize:[28,36], iconAnchor:[14,34], popupAnchor:[0,-30]
-  });
-
-  // Map init — fit to continental US by default
-  const map = L.map('hsda-map', { zoomControl:true, scrollWheelZoom:true, preferCanvas:false })
-    .setView([39.5, -97], 4);
-
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    subdomains:'abcd', maxZoom:19,
-    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-  }).addTo(map);
-
-  const cluster = L.markerClusterGroup({
-    showCoverageOnHover:false, maxClusterRadius:28, spiderfyOnMaxZoom:true,
-    disableClusteringAtZoom:8, chunkedLoading:true
-  });
-  // Plain layer group used when clustering is toggled off
-  const flatLayer = L.layerGroup();
-  let clusteringOn = true;  // default ON, but with smaller radius so lots of individual pins still show
-
-  function escapeHtml(s){
-    return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  }
-  function emailLink(email){
-    if(!email) return '<span class="pop-empty">No email on file</span>';
-    const e = escapeHtml(email);
-    return '<a class="pop-email" href="mailto:'+e+'">'+e+'</a>';
-  }
-  function popupHtml(c){
-    const chair = chairs[c.s];
-    const stateLabel = chair ? chair.sn : c.s;
-    return ''+
-      '<div class="pop">'+
-        '<div class="pop-head">'+
-          '<h3>'+escapeHtml(c.n)+'</h3>'+
-          '<div class="pop-loc">'+escapeHtml(c.c)+(c.c&&c.s?', ':'')+escapeHtml(stateLabel)+'</div>'+
-        '</div>'+
-        '<div class="pop-body">'+
-          '<div class="pop-section">'+
-            '<div class="pop-label">Chapter Leader</div>'+
-            (c.ln ? '<div class="pop-name">'+escapeHtml(c.ln)+'</div>' : '<div class="pop-empty">Not listed</div>')+
-            (c.le ? emailLink(c.le) : '')+
-          '</div>'+
-          '<div class="pop-section">'+
-            '<div class="pop-label">Faculty Advisor</div>'+
-            (c.an ? '<div class="pop-name">'+escapeHtml(c.an)+'</div>' : '<div class="pop-empty">No advisor on file</div>')+
-            (c.ae ? emailLink(c.ae) : '')+
-          '</div>'+
-          '<div class="pop-section">'+
-            '<div class="pop-label">'+escapeHtml(stateLabel)+' State Chair</div>'+
-            (chair ? '<div class="pop-name">'+escapeHtml(chair.n)+'</div>'+emailLink(chair.e)
-                   : '<div class="pop-empty">No state chair on file</div>')+
-          '</div>'+
-        '</div>'+
-      '</div>';
-  }
-
-  // Build markers
-  const markers = chapters.map(c => {
-    const m = L.marker([c.y, c.x], { icon: hsdaIcon, title: c.n });
-    m.bindPopup(popupHtml(c), { maxWidth: 320, minWidth: 296, closeButton: true });
-    m._chapter = c;
-    return m;
-  });
-
-  // State filter dropdown — populated from chapter states with chair names
-  const stateSel = document.getElementById('hsda-state');
-  const presentStates = [...new Set(chapters.map(c=>c.s))].filter(Boolean).sort((a,b)=>{
-    const an = chairs[a]?.sn || a, bn = chairs[b]?.sn || b;
-    return an.localeCompare(bn);
-  });
-  presentStates.forEach(s=>{
-    const opt = document.createElement('option');
-    opt.value = s;
-    opt.textContent = (chairs[s]?.sn || s) + '  (' + chapters.filter(c=>c.s===s).length + ')';
-    stateSel.appendChild(opt);
-  });
-
-  const searchEl = document.getElementById('hsda-search');
-
-  function applyFilter(){
-    const q = searchEl.value.trim().toLowerCase();
-    const st = stateSel.value;
-    cluster.clearLayers();
-    flatLayer.clearLayers();
-    let shown = 0;
-    const visible = [];
-    markers.forEach(m=>{
-      const c = m._chapter;
-      if(st && c.s !== st) return;
-      if(q){
-        const blob = (c.n+' '+c.c+' '+c.s+' '+c.ln+' '+c.le+' '+c.an+' '+c.ae).toLowerCase();
-        if(!blob.includes(q)) return;
-      }
-      (clusteringOn ? cluster : flatLayer).addLayer(m);
-      visible.push(m);
-      shown++;
+      return obj;
     });
-    if(map.hasLayer(cluster)) map.removeLayer(cluster);
-    if(map.hasLayer(flatLayer)) map.removeLayer(flatLayer);
-    map.addLayer(clusteringOn ? cluster : flatLayer);
-
-    const isFiltered = (q || st);
-
-    // Auto-zoom to filter result
-    if(visible.length && isFiltered){
-      const grp = L.featureGroup(visible);
-      map.fitBounds(grp.getBounds().pad(0.15), { maxZoom: 10 });
-    } else if(!isFiltered){
-      map.setView([39.5, -97], 4);
-    }
+    return data;
   }
-  searchEl.addEventListener('input', applyFilter);
-  stateSel.addEventListener('change', applyFilter);
 
-  // Cluster toggle — label describes the ACTION the button will perform
-  const clusterBtn = document.getElementById('hsda-cluster-toggle');
-  clusterBtn.classList.toggle('on', !clusteringOn);
-  clusterBtn.textContent = clusteringOn ? 'Spread out pins' : 'Group nearby pins';
-  clusterBtn.addEventListener('click', ()=>{
-    clusteringOn = !clusteringOn;
-    clusterBtn.classList.toggle('on', !clusteringOn);
+  fetch(csvUrl)
+    .then(response => response.text())
+    .then(csvText => {
+      const chaptersData = parseCSV(csvText);
+      // Map CSV data to your data structure
+      const chapters = chaptersData.map(c => ({
+        n: c['Chapter Name'] || c['Name'],
+        c: c['City'],
+        s: c['State'],
+        y: parseFloat(c['Latitude']),
+        x: parseFloat(c['Longitude']),
+        ln: c['Leader Name'],
+        le: c['Leader Email'],
+        an: c['Advisor Name'],
+        ae: c['Advisor Email']
+      }));
+      initMap(chapters);
+    })
+    .catch(error => {
+      console.error('Error fetching CSV:', error);
+    });
+
+  function initMap(chapters) {
+    // Map init — fit to continental US by default
+    const map = L.map('hsda-map', {
+      zoomControl: true,
+      scrollWheelZoom: true,
+      preferCanvas: false
+    }).setView([39.5, -97], 4);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd',
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+    }).addTo(map);
+
+    const cluster = L.markerClusterGroup({
+      showCoverageOnHover: false,
+      maxClusterRadius: 28,
+      spiderfyOnMaxZoom: true,
+      disableClusteringAtZoom: 8,
+      chunkedLoading: true
+    });
+    const flatLayer = L.layerGroup();
+    let clusteringOn = true; // default ON
+
+    function escapeHtml(s) {
+      return (s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    }
+
+    function emailLink(email) {
+      if (!email) return '<span class="pop-empty">No email on file</span>';
+      const e = escapeHtml(email);
+      return '<a class="pop-email" href="mailto:' + e + '">' + e + '</a>';
+    }
+
+    function popupHtml(c) {
+      const chair = chairs[c.s];
+      const stateLabel = chair ? chair.sn : c.s;
+      return '' +
+        '<div class="pop">' +
+        '<div class="pop-head">' +
+        '<h3>' + escapeHtml(c.n) + '</h3>' +
+        '<div class="pop-loc">' + escapeHtml(c.c) + (c.c && c.s ? ', ' : '') + escapeHtml(stateLabel) + '</div>' +
+        '</div>' +
+        '<div class="pop-body">' +
+        '<div class="pop-section">' +
+        '<div class="pop-label">Chapter Leader</div>' +
+        (c.ln ? '<div class="pop-name">' + escapeHtml(c.ln) + '</div>' : '<div class="pop-empty">Not listed</div>') +
+        (c.le ? emailLink(c.le) : '') +
+        '</div>' +
+        '<div class="pop-section">' +
+        '<div class="pop-label">Faculty Advisor</div>' +
+        (c.an ? '<div class="pop-name">' + escapeHtml(c.an) + '</div>' : '<div class="pop-empty">No advisor on file</div>') +
+        (c.ae ? emailLink(c.ae) : '') +
+        '</div>' +
+        '<div class="pop-section">' +
+        '<div class="pop-label">' + escapeHtml(stateLabel) + ' State Chair</div>' +
+        (chair ? '<div class="pop-name">' + escapeHtml(chair.n) + '</div>' + emailLink(chair.e) :
+          '<div class="pop-empty">No state chair on file</div>') +
+        '</div>' +
+        '</div>';
+    }
+
+    // Build markers
+    const markers = chapters.map(c => {
+      const m = L.marker([c.y, c.x], { icon: hsdaIcon, title: c.n });
+      m.bindPopup(popupHtml(c), { maxWidth: 320, minWidth: 296, closeButton: true });
+      m._chapter = c;
+      return m;
+    });
+
+    // Populate state filter dropdown
+    const stateSel = document.getElementById('hsda-state');
+    const presentStates = [...new Set(chapters.map(c => c.s))].filter(Boolean).sort((a, b) => {
+      const an = chairs[a]?.sn || a, bn = chairs[b]?.sn || b;
+      return an.localeCompare(bn);
+    });
+    presentStates.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s;
+      opt.textContent = (chairs[s]?.sn || s) + '  (' + chapters.filter(c => c.s === s).length + ')';
+      stateSel.appendChild(opt);
+    });
+
+    const searchEl = document.getElementById('hsda-search');
+
+    function applyFilter() {
+      const q = searchEl.value.trim().toLowerCase();
+      const st = document.getElementById('hsda-state').value;
+      cluster.clearLayers();
+      flatLayer.clearLayers();
+      let visible = [];
+      markers.forEach(m => {
+        const c = m._chapter;
+        if (st && c.s !== st) return;
+        if (q) {
+          const blob = (c.n + ' ' + c.c + ' ' + c.s + ' ' + c.ln + ' ' + c.le + ' ' + c.an + ' ' + c.ae).toLowerCase();
+          if (!blob.includes(q)) return;
+        }
+        (clusteringOn ? cluster : flatLayer).addLayer(m);
+        visible.push(m);
+      });
+      if (map.hasLayer(cluster)) map.removeLayer(cluster);
+      if (map.hasLayer(flatLayer)) map.removeLayer(flatLayer);
+      map.addLayer(clusteringOn ? cluster : flatLayer);
+
+      if (visible.length && (q || st)) {
+        const grp = L.featureGroup(visible);
+        map.fitBounds(grp.getBounds().pad(0.15), { maxZoom: 10 });
+      } else if (!q && !st) {
+        map.setView([39.5, -97], 4);
+      }
+    }
+
+    searchEl.addEventListener('input', applyFilter);
+    document.getElementById('hsda-state').addEventListener('change', applyFilter);
+
+    // Cluster toggle button
+    const clusterBtn = document.getElementById('hsda-cluster-toggle');
+    clusterBtn.classList.toggle('on', clusteringOn);
     clusterBtn.textContent = clusteringOn ? 'Spread out pins' : 'Group nearby pins';
-    applyFilter();
-  });
+    clusterBtn.addEventListener('click', () => {
+      clusteringOn = !clusteringOn;
+      clusterBtn.classList.toggle('on', clusteringOn);
+      clusterBtn.textContent = clusteringOn ? 'Spread out pins' : 'Group nearby pins';
+      applyFilter();
+    });
 
-  applyFilter();
+    // Add markers to map
+    markers.forEach(m => m.addTo(map));
+    // Auto-zoom to all
+    if (markers.length) {
+      const group = L.featureGroup(markers);
+      map.fitBounds(group.getBounds().pad(0.15));
+    }
+
+    // Store chairs info for popup
+    const chairs = {}; // You can define or fetch this info similarly if needed
+    // For simplicity, leave chairs empty or add your chair info as needed
+  }
 
 })();
 </script>
 </body>
 </html>
+      
