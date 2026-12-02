@@ -53,12 +53,6 @@
     background-repeat:no-repeat;background-position:right 12px center;
   }
   .hsda-state-select option{color:var(--hsda-ink);background:#fff}
-  .hsda-count{
-    background:rgba(255,255,255,.95);color:var(--hsda-blue-deep);
-    font-size:.85rem;font-weight:700;padding:7px 14px;border-radius:999px;
-    white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.08);
-  }
-  .hsda-count strong{color:var(--hsda-blue-deep);font-weight:800}
   .hsda-cluster-toggle{
     background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
     border-radius:999px;padding:9px 16px;color:#fff;font:inherit;font-size:.85rem;
@@ -142,7 +136,6 @@
         <option value="">All states</option>
       </select>
       <button class="hsda-cluster-toggle on" id="hsda-cluster-toggle" title="Toggle clustering of nearby pins">Group pins</button>
-      <div class="hsda-count" id="hsda-count">Loading...</div>
     </div>
   </header>
   <div class="hsda-map-area">
@@ -200,7 +193,6 @@
       renderMarkers(chaptersData);
     },
     error: function(err) {
-      document.getElementById('hsda-count').textContent = 'Error loading data';
       console.error('Error loading CSV:', err);
     }
   });
@@ -263,8 +255,6 @@
         markersLayer.addLayer(marker);
       }
     });
-
-    document.getElementById('hsda-count').innerHTML = `<strong>${data.length}</strong> chapters`;
   }
 
   // Filter functionality
